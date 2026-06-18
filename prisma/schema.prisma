@@ -1,0 +1,350 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model School {
+  name String @id
+}
+
+model User {
+<<<<<<< HEAD
+  id            Int           @id @default(autoincrement())
+  username      String        @unique
+  password      String
+  firstname     String
+  lastname      String
+  status        String
+  role_id       Int
+  role          Role          @relation(fields: [role_id], references: [id])
+  refresh_token RefreshToken?
+}
+
+model RefreshToken {
+  id      Int    @id @default(autoincrement())
+  token   String @unique
+  user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user_id Int    @unique
+}
+
+model Role {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+  permissions Permission[] @relation("RoleToPermission")
+  user        User[]
+}
+
+model Permission {
+  id    Int    @id
+  roles Role[] @relation("RoleToPermission")
+}
+
+model Training {
+  id                      Int       @id @default(autoincrement())
+  type                    String
+  start_date              DateTime
+  end_date                DateTime
+  registration_start_date DateTime?
+  registration_end_date   DateTime?
+  documents               String[]
+
+  interns        Intern[]
+  training_phase TrainingPhase[]
+}
+
+model TrainingPhase {
+  id         Int      @id @default(autoincrement())
+  name       String
+  start_date DateTime
+  end_date   DateTime
+
+  training    Training? @relation(fields: [training_id], references: [id], onDelete: Cascade)
+  training_id Int?
+}
+
+model Intern {
+  id                          Int       @id @default(autoincrement())
+  firstname                   String
+  middlename                  String?
+  lastname                    String
+  birthdate                   DateTime?
+  birth_wilaya                Int?
+  sex                         Boolean?
+  ad_hoc                      String?
+  photo                       String?
+  blood_type                  Int?
+  height                      Int?
+  weight                      Int?
+  sports                      String[]
+  family_situation            Int?
+  diplomas_and_qualifications String[]
+  national_service_situation  Int?
+  personal_phone_number       String?
+  personal_fix_number         String?
+  email                       String?   @unique
+  status                      Int
+  registration_status         Int
+
+  training    Training? @relation(fields: [training_id], references: [id], onDelete: Restrict)
+  training_id Int?
+
+  registration_history RegistrationHistory[]
+
+  documents Document[]
+
+  clothingMeasurement ClothingMeasurement?
+}
+
+model RegistrationHistory {
+  id     Int      @id @default(autoincrement())
+  date   DateTime
+  status Int
+  report String?
+
+  intern    Intern? @relation(fields: [intern_id], references: [id])
+  intern_id Int?
+}
+
+model Document {
+  id    Int     @id @default(autoincrement())
+  name  String
+  path  String
+  valid Boolean
+
+  intern    Intern? @relation(fields: [intern_id], references: [id])
+  intern_id Int?
+}
+
+model ClothingMeasurement {
+  id        Int @id @default(autoincrement())
+=======
+  id        String @id @default(cuid())
+  username  String @unique
+  password  String
+  firstname String
+  lastname  String
+  roleId    String
+  role      Role   @relation(fields: [roleId], references: [name])
+}
+
+model Role {
+  name        String       @id
+  permissions Permission[] @relation("RoleToPermission")
+  User        User[]
+}
+
+model Permission {
+  action String @id
+  roles  Role[] @relation("RoleToPermission")
+}
+
+model training {
+  id         String   @id @default(cuid())
+  type       String
+  number     Int
+  start_date DateTime
+  end_date   DateTime
+
+  Intern Intern[]
+}
+
+model Intern {
+  id                   String  @id @default(cuid())
+  name                 String
+  firstname            String
+  middlename           String?
+  lastname             String
+  sex                  String
+  ad_hoc               String
+  photo                String?
+  blood_type           String
+  status               String
+  registration_status  String
+  registration_history Json
+
+  training              training[]
+  informationSheet      InformationSheet?
+  AdmissionMedicalVisit AdmissionMedicalVisit?
+  Card                  Card?
+  Room                  Room?                  @relation(fields: [roomId], references: [id])
+  roomId                Int?
+  GivenObjects          GivenObjects?
+}
+
+model InformationSheet {
+  id                                  String    @id @default(cuid())
+  birthdate                           DateTime
+  birthplace                          String
+  father                              String
+  mother                              String
+  father_occupation                   String
+  mother_occupation                   String
+  family_situation                    String
+  personal_address                    String
+  family_address                      String
+  diplomas_and_qualifications         String[]
+  national_service                    String
+  peronal_phone_number                String
+  personal_fix_number                 String
+  family_phone_number                 String
+  family_fix_number                   String
+  parents_family_situation            String
+  siblings                            Sibling[]
+  health_history                      String
+  neareast_douanes_service_to_parents String
+  // additional trainee employee
+  current_rank                        String?
+  first_rank                          String?
+  promotion_type                      String?
+  educational_level                   String?
+  number_of_children                  Int?
+  current_service                     String?
+  previous_services                   String[]
+  previous_training                   String[]
+  email                               String?
+
+  Intern             Intern              @relation(fields: [internId], references: [id])
+  internId           String              @unique
+  ClothingMesurement ClothingMesurement?
+}
+
+model Sibling {
+  id                 String           @id @default(cuid())
+  firstname          String
+  middlename         String?
+  lastname           String
+  sex                String
+  address            String
+  occupation         String
+  InformationSheet   InformationSheet @relation(fields: [informationSheetId], references: [id])
+  informationSheetId String
+}
+
+model Card {
+  id            String   @id @default(cuid())
+  number        String
+  type          String
+  release_date  DateTime
+  release_place String
+
+  Intern    Intern @relation(fields: [studentId], references: [id])
+  studentId String @unique
+}
+
+model AdmissionMedicalVisit {
+  id                 String   @id @default(cuid())
+  date               DateTime
+  // General aspect
+  height             Int
+  weight             Int
+  BMC                Float
+  // Vision
+  eye_correction     Boolean
+  strabismus         Boolean
+  transparent_eye_bg Boolean
+  left_eye           Float
+  right_eye          Float
+  color_perception   String
+
+  prior_physical_or_nervous_disorders String
+  ongoing_treatments                  String
+  vaccination_known                   Boolean
+  allergies                           String
+  spine                               String
+  abdominal_strap                     String
+  // Respiratory system
+  chest_radiology_date                DateTime
+  chest_radiology_result              String
+  // HBGLYCATED
+  hbglycated_date                     DateTime
+  hbglycated_result                   String
+  // Circulatory system
+  blood_pressure                      String
+  arterial_venous_circulation_system  String
+  ECG                                 String
+  // Mouth
+  oral_health                         String
+  chewing_coefficient                 String
+  // Digestive system
+  digestive_system                    String
+  // Neurological system
+  neurological_system_antecedents     String
+  // Locomotor system
+  lower_limb_muscles                  String
+  upper_limb_muscles                  String
+  // Skeletal system
+  skeleton                            String
+  // sensory acuity
+  sensory_acuity                      String
+  // Ear and hearing
+  ear_and_hearing_antecedants         String
+  ear_functional_troubles             String
+  // Habits and personal life
+  drug_use                            Boolean
+  alcohol_use                         Boolean
+  diverted_use_of_drugs               Boolean
+  smoking                             Boolean
+  coffee_consumption                  Boolean
+  tea_consumption                     Boolean
+  sport_types                         String[]
+  // Other
+  AV                                  String
+  other_reports                       String
+
+  Student  Intern @relation(fields: [internId], references: [id])
+  internId String @unique
+}
+
+model ClothingMesurement {
+  id        String @id @default(cuid())
+>>>>>>> b4ab048d5dd69c12fffc39fae8ba256fd7af786b
+  toise     Int
+  casquette Int
+  chemise   Int
+  pantalon  Int
+<<<<<<< HEAD
+  vest      Int
+=======
+  veste     Int
+>>>>>>> b4ab048d5dd69c12fffc39fae8ba256fd7af786b
+  manteau   Int
+  chaussure Int
+  gants     Int
+  jupe      Int
+  chandail  Int
+  anorak    Int
+
+<<<<<<< HEAD
+  intern    Intern @relation(fields: [intern_id], references: [id])
+  intern_id Int    @unique
+=======
+  informationSheet   InformationSheet @relation(fields: [informationSheetId], references: [id])
+  informationSheetId String           @unique
+}
+
+model GivenObjects {
+  id String @id @default(cuid())
+
+  intern   Intern @relation(fields: [internId], references: [id])
+  internId String @unique
+}
+
+model Room {
+  id       Int    @id @default(autoincrement())
+  capacity Int
+  number   Int
+  wing     String
+
+  Intern Intern[]
+>>>>>>> b4ab048d5dd69c12fffc39fae8ba256fd7af786b
+}
